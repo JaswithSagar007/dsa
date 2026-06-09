@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menu Selection</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            margin-top: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Glassmorphism Container */
+        .container {
+            max-width: 700px;
+            margin: auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0px 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Menu Category */
+        .menu-category {
+            margin-bottom: 20px;
+        }
+
+        .menu-category h2 {
+            font-size: 1.8rem;
+            color: #ffcc00;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Updated Menu Items (No Tilt, Smooth Animation) */
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: linear-gradient(145deg, #00b09b, #96c93d);
+            margin: 10px 0;
+            border-radius: 10px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3),
+                        inset 3px 3px 10px rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+
+        .menu-item:hover {
+            transform: scale(1.05);
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Quantity Controls */
+        .quantity {
+            display: flex;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 5px;
+        }
+
+        .quantity button {
+            border: none;
+            background: #ffcc00;
+            color: #1a1a1a;
+            font-size: 16px;
+            padding: 5px 10px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+        }
+
+        .quantity button:hover {
+            background: #e6b800;
+        }
+
+        .quantity input {
+            width: 40px;
+            text-align: center;
+            font-size: 16px;
+            border: none;
+            background: transparent;
+            color: white;
+        }
+
+        /* Confirm Button */
+        .btn.confirm {
+            background: linear-gradient(145deg, #0ddca1, #08a57a);
+            color: black;
+            font-size: 18px;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            display: block;
+            width: 250px;
+            margin: 20px auto;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s ease;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.confirm:hover {
+            transform: translateY(-3px);
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn.confirm:disabled {
+            background: #6c757d;
+            color: #e0e0e0;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        /* Order Summary */
+        #order-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        #order-list li {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 8px;
+        }
+
+        h3 {
+            font-size: 1.5rem;
+            color: #ffcc00;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🍽️ Menu Selection for Table <span id="table-number"></span> on <span id="selected-date"></span> 🍽️</h1>
+
+    <div class="container">
+        <div class="menu-category">
+            <h2>Starters</h2>
+            <div class="menu-item"><span>Bruschetta - ₹150</span><div class="quantity"><button onclick="updateQuantity('Bruschetta', 150, -1)">-</button><input type="text" id="Bruschetta" value="0" readonly><button onclick="updateQuantity('Bruschetta', 150, 1)">+</button></div></div>
+            <div class="menu-item"><span>Caesar Salad - ₹200</span><div class="quantity"><button onclick="updateQuantity('Caesar Salad', 200, -1)">-</button><input type="text" id="Caesar Salad" value="0" readonly><button onclick="updateQuantity('Caesar Salad', 200, 1)">+</button></div></div>
+            <div class="menu-item"><span>Spring Rolls - ₹180</span><div class="quantity"><button onclick="updateQuantity('Spring Rolls', 180, -1)">-</button><input type="text" id="Spring Rolls" value="0" readonly><button onclick="updateQuantity('Spring Rolls', 180, 1)">+</button></div></div>
+            <div class="menu-item"><span>Garlic Bread - ₹130</span><div class="quantity"><button onclick="updateQuantity('Garlic Bread', 130, -1)">-</button><input type="text" id="Garlic Bread" value="0" readonly><button onclick="updateQuantity('Garlic Bread', 130, 1)">+</button></div></div>
+            <div class="menu-item"><span>French Fries - ₹160</span><div class="quantity"><button onclick="updateQuantity('French Fries', 160, -1)">-</button><input type="text" id="French Fries" value="0" readonly><button onclick="updateQuantity('French Fries', 160, 1)">+</button></div></div>
+            <div class="menu-item"><span>Paneer Tikka - ₹190</span><div class="quantity"><button onclick="updateQuantity('Paneer Tikka', 190, -1)">-</button><input type="text" id="Paneer Tikka" value="0" readonly><button onclick="updateQuantity('Paneer Tikka', 190, 1)">+</button></div></div>
+        </div>
+
+        <div class="menu-category">
+            <h2>Main Course</h2>
+            <div class="menu-item"><span>Pasta Alfredo - ₹400</span><div class="quantity"><button onclick="updateQuantity('Pasta Alfredo', 400, -1)">-</button><input type="text" id="Pasta Alfredo" value="0" readonly><button onclick="updateQuantity('Pasta Alfredo', 400, 1)">+</button></div></div>
+            <div class="menu-item"><span>Grilled Chicken - ₹550</span><div class="quantity"><button onclick="updateQuantity('Grilled Chicken', 550, -1)">-</button><input type="text" id="Grilled Chicken" value="0" readonly><button onclick="updateQuantity('Grilled Chicken', 550, 1)">+</button></div></div>
+            <div class="menu-item"><span>Margherita Pizza - ₹350</span><div class="quantity"><button onclick="updateQuantity('Margherita Pizza', 350, -1)">-</button><input type="text" id="Margherita Pizza" value="0" readonly><button onclick="updateQuantity('Margherita Pizza', 350, 1)">+</button></div></div>
+            <div class="menu-item"><span>Paneer Butter Masala - ₹420</span><div class="quantity"><button onclick="updateQuantity('Paneer Butter Masala', 420, -1)">-</button><input type="text" id="Paneer Butter Masala" value="0" readonly><button onclick="updateQuantity('Paneer Butter Masala', 420, 1)">+</button></div></div>
+        </div>
+
+        <div class="menu-category">
+            <h2>Desserts</h2>
+            <div class="menu-item"><span>Tiramisu - ₹250</span><div class="quantity"><button onclick="updateQuantity('Tiramisu', 250, -1)">-</button><input type="text" id="Tiramisu" value="0" readonly><button onclick="updateQuantity('Tiramisu', 250, 1)">+</button></div></div>
+            <div class="menu-item"><span>Chocolate Lava Cake - ₹300</span><div class="quantity"><button onclick="updateQuantity('Chocolate Lava Cake', 300, -1)">-</button><input type="text" id="Chocolate Lava Cake" value="0" readonly><button onclick="updateQuantity('Chocolate Lava Cake', 300, 1)">+</button></div></div>
+            <div class="menu-item"><span>Fruit Salad - ₹220</span><div class="quantity"><button onclick="updateQuantity('Fruit Salad', 220, -1)">-</button><input type="text" id="Fruit Salad" value="0" readonly><button onclick="updateQuantity('Fruit Salad', 220, 1)">+</button></div></div>
+        </div>
+
+        <div class="menu-category">
+            <h2>Drinks</h2>
+            <div class="menu-item"><span>Wine - ₹500</span><div class="quantity"><button onclick="updateQuantity('Wine', 500, -1)">-</button><input type="text" id="Wine" value="0" readonly><button onclick="updateQuantity('Wine', 500, 1)">+</button></div></div>
+            <div class="menu-item"><span>Mocktail - ₹220</span><div class="quantity"><button onclick="updateQuantity('Mocktail', 220, -1)">-</button><input type="text" id="Mocktail" value="0" readonly><button onclick="updateQuantity('Mocktail', 220, 1)">+</button></div></div>
+        </div>
+
+
+        <h2>Order Summary</h2>
+        <ul id="order-list"></ul>
+        <h3>Total: ₹<span id="total-price">0</span></h3>
+
+        <button class="btn confirm" id="confirm-btn" disabled onclick="confirmOrder()">Confirm Order</button>
+    </div>
+
+    <script>
+        let tableNumber = new URLSearchParams(window.location.search).get("table");
+        let selectedDate = new URLSearchParams(window.location.search).get("date");
+
+        document.getElementById("table-number").textContent = tableNumber;
+        document.getElementById("selected-date").textContent = selectedDate;
+
+        let order = {}, total = 0;
+
+        function updateQuantity(item, price, change) {
+            if (!order[item]) order[item] = { quantity: 0, price: price };
+            order[item].quantity = Math.max(0, order[item].quantity + change);
+            document.getElementById(item).value = order[item].quantity;
+            updateOrderSummary();
+        }
+
+        function updateOrderSummary() {
+            let orderList = document.getElementById("order-list");
+            orderList.innerHTML = "";
+            total = Object.values(order).reduce((sum, { quantity, price }) => sum + quantity * price, 0);
+            document.getElementById("total-price").textContent = total;
+            document.getElementById("confirm-btn").disabled = total === 0;
+        }
+
+        function confirmOrder() {
+            localStorage.setItem("order", JSON.stringify(order));
+            localStorage.setItem("total", total);
+            window.location.href = "confirm.html";
+        }
+    </script>
+
+</body>
+</html>

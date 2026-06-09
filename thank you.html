@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order Summary</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1f1c2c, #928dab);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            max-width: 450px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 { font-size: 1.8rem; text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3); }
+        .order-summary {
+            text-align: left;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            box-shadow: inset 0px 5px 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: linear-gradient(145deg, #ff6f61, #e05245);
+            margin: 8px 0;
+            border-radius: 8px;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .order-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #ffcc00;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        .thank-you {
+            font-size: 1.2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #f7b42c, #fc575e);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 15px;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+            color: white;
+            padding: 12px 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            margin-top: 20px;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn-print:hover {
+            transform: scale(1.05);
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @media print {
+            body * { visibility: hidden; }
+            .container, .container * { visibility: visible; }
+            .container { position: absolute; top: 0; left: 0; width: 100%; }
+            .btn-print { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>✅ Thank You for Ordering ✅</h1>
+        <h2> Table: <span id="table-number"></span></h2>
+        <h3> Date: <span id="selected-date"></span></h3>
+
+        <h2>Order Summary</h2>
+        <div class="order-summary" id="order-list"></div>
+        <h3 class="total">Total Bill: ₹<span id="total-price"></span></h3>
+
+        <p class="thank-you">Your order will be ready in 15-20 minutes. 🍽️</p>
+
+        <button class="btn-print" onclick="printReceipt()">🖨️ Print Receipt</button>
+    </div>
+
+    <script>
+        // Retrieve values from localStorage
+        let tableNumber = localStorage.getItem("table") || "Not Selected";
+        let selectedDate = localStorage.getItem("date") || "Not Selected";
+        let order = JSON.parse(localStorage.getItem("order")) || {};
+        let total = localStorage.getItem("total") || 0;
+
+        // Ensure the values are correctly displayed
+        document.getElementById("table-number").textContent = tableNumber;
+        document.getElementById("selected-date").textContent = selectedDate;
+        document.getElementById("total-price").textContent = total;
+
+        // Debugging: Log values
+        console.log("Table:", tableNumber);
+        console.log("Date:", selectedDate);
+        console.log("Order:", order);
+        console.log("Total:", total);
+
+        // Generate order summary
+        let orderList = document.getElementById("order-list");
+        if (Object.keys(order).length === 0) {
+            orderList.innerHTML = "<p>No items selected.</p>";
+        } else {
+            Object.keys(order).forEach(item => {
+                if (order[item].quantity > 0) {
+                    let div = document.createElement("div");
+                    div.className = "order-item";
+                    div.innerHTML = `<span>${item} x ${order[item].quantity}</span> <span>₹${order[item].quantity * order[item].price}</span>`;
+                    orderList.appendChild(div);
+                }
+            });
+        }
+
+        // Print Receipt Function
+        function printReceipt() {
+            window.print();
+        }
+    </script>
+
+</body>
+</html>

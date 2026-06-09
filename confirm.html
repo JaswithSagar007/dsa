@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Confirm Order</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            width: 400px;
+            padding: 25px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            backdrop-filter: blur(15px);
+            box-shadow: 0px 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .order-summary {
+            text-align: left;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            box-shadow: inset 0px 5px 10px rgba(255, 255, 255, 0.2);
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px;
+            background: linear-gradient(145deg, #ff6f61, #e05245);
+            margin: 8px 0;
+            border-radius: 8px;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .order-item:hover {
+            transform: scale(1.03);
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn {
+            padding: 12px 18px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease-in-out;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.finalize {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            color: white;
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn.finalize:hover {
+            transform: scale(1.05);
+            box-shadow: 0px 8px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 10px;
+            color: #ffcc00;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🔔 Confirm Your Order 🔔</h1>
+        <h3>Table <span id="table-number"></span> on <span id="selected-date"></span></h3>
+
+        <h2>Order Summary</h2>
+        <div class="order-summary" id="order-list"></div>
+
+        <div class="total">Total: ₹<span id="total-price"></span></div>
+
+        <button class="btn finalize" onclick="finalizeOrder()">Finalize Order</button>
+    </div>
+
+    <script>
+        let tableNumber = localStorage.getItem("table");
+        let selectedDate = localStorage.getItem("date");
+        let order = JSON.parse(localStorage.getItem("order")) || {};
+        let total = localStorage.getItem("total") || 0;
+
+        document.getElementById("table-number").textContent = tableNumber;
+        document.getElementById("selected-date").textContent = selectedDate;
+        document.getElementById("total-price").textContent = total;
+
+        let orderList = document.getElementById("order-list");
+        Object.keys(order).forEach(item => {
+            if (order[item].quantity > 0) {
+                let div = document.createElement("div");
+                div.className = "order-item";
+                div.innerHTML = `<span>${item} x ${order[item].quantity}</span> <span>₹${order[item].quantity * order[item].price}</span>`;
+                orderList.appendChild(div);
+            }
+        });
+
+        function finalizeOrder() {
+            alert(`Order Confirmed for Table ${tableNumber} on ${selectedDate}! Total: ₹${total}`);
+            window.location.href = "thank you.html"; // Redirect to final summary page
+        }
+    </script>
+
+</body>
+</html>

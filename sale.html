@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Report Dashboard - January 2025</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap');
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(to right, #2C5364, #203A43, #0F2027);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 10px rgba(0, 0, 0, 0.6);
+        }
+
+        .search-container {
+            margin: 15px auto;
+            width: 50%;
+            max-width: 400px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border-radius: 10px;
+            border: none;
+            text-align: center;
+            box-shadow: 3px 3px 10px rgba(255, 255, 255, 0.2), -3px -3px 10px rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            transition: 0.3s;
+        }
+
+        .search-box:focus {
+            outline: none;
+            box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.8);
+        }
+
+        .container {
+            max-width: 90%;
+            margin: auto;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.6), -5px -5px 15px rgba(255, 255, 255, 0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 15px;
+            border: none;
+            text-align: center;
+        }
+
+        th {
+            background: linear-gradient(to right, #4b6cb7, #182848);
+            font-size: 1.1rem;
+            color: white;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.6);
+        }
+
+        tbody tr {
+            background: rgba(255, 255, 255, 0.1);
+            transition: 0.3s;
+        }
+
+        tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        tbody tr:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.02);
+            box-shadow: 0px 0px 15px rgba(255, 255, 255, 0.5);
+            transition: 0.3s ease-in-out;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            .search-container { width: 80%; }
+            th, td { font-size: 14px; padding: 10px; }
+        }
+    </style>
+</head>
+<body>
+    <h1>📊 Restaurant Report - January 2025 📊</h1>
+
+    <div class="search-container">
+        <input type="text" id="searchTable" class="search-box" placeholder="Search by Table Number..." onkeyup="searchTable()">
+    </div>
+
+    <div class="container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Evening Income</th>
+                    <th>Highest Spending Table</th>
+                    <th>Tips Collected</th>
+                    <th>Popular Dishes</th>
+                </tr>
+            </thead>
+            <tbody id="reportData">
+                <!-- Data will be loaded dynamically -->
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const reportData = [
+            { date: "01-01-2025", income: 8520, table: "Table 3", tips: 55, dishes: "Bruschetta, Caesar Salad" },
+            { date: "02-01-2025", income: 10230, table: "Table 2", tips: 42, dishes: "Garlic Bread, Spring Rolls" },
+            { date: "03-01-2025", income: 12640, table: "Table 5", tips: 68, dishes: "Grilled Chicken, Margherita Pizza" },
+            { date: "04-01-2025", income: 11890, table: "Table 1", tips: 35, dishes: "Paneer Butter Masala, Pasta Alfredo" },
+            { date: "05-01-2025", income: 13400, table: "Table 4", tips: 50, dishes: "Chocolate Lava Cake, Mojito" },
+            { date: "06-01-2025", income: 14120, table: "Table 6", tips: 45, dishes: "French Fries, Wine" },
+            { date: "07-01-2025", income: 9800, table: "Table 3", tips: 38, dishes: "Fruit Salad, Mocktail" },
+            { date: "08-01-2025", income: 11800, table: "Table 1", tips: 47, dishes: "Paneer Tikka, Garlic Bread" },
+            { date: "09-01-2025", income: 12450, table: "Table 5", tips: 52, dishes: "Spring Rolls, Caesar Salad" },
+            { date: "10-01-2025", income: 13500, table: "Table 6", tips: 61, dishes: "Chocolate Lava Cake, Mojito" },
+            { date: "11-01-2025", income: 9800, table: "Table 2", tips: 49, dishes: "French Fries, Grilled Chicken" },
+            { date: "12-01-2025", income: 14320, table: "Table 4", tips: 66, dishes: "Pasta Alfredo, Margherita Pizza" },
+            { date: "13-01-2025", income: 11150, table: "Table 5", tips: 57, dishes: "Paneer Butter Masala, Tiramisu" },
+            { date: "14-01-2025", income: 12780, table: "Table 2", tips: 72, dishes: "Bruschetta, Caesar Salad" },
+            { date: "15-01-2025", income: 13250, table: "Table 1", tips: 58, dishes: "Mojito, Garlic Bread" },
+            { date: "16-01-2025", income: 14800, table: "Table 3", tips: 69, dishes: "Pasta Alfredo, Wine" },
+            { date: "17-01-2025", income: 15620, table: "Table 5", tips: 80, dishes: "Lobster, Steak Diane" },
+            { date: "18-01-2025", income: 14230, table: "Table 6", tips: 65, dishes: "Pizza Margherita, Mocktail" },
+            { date: "19-01-2025", income: 12500, table: "Table 2", tips: 54, dishes: "Grilled Chicken, Caesar Salad" },
+            { date: "20-01-2025", income: 13250, table: "Table 5", tips: 52, dishes: "Mojito, Garlic Bread"}
+        ];
+
+        function loadTable() {
+            document.getElementById("reportData").innerHTML = reportData.map(record => `
+                <tr>
+                    <td>${record.date}</td>
+                    <td>₹${record.income}</td>
+                    <td>${record.table}</td>
+                    <td>₹${record.tips}</td>
+                    <td>${record.dishes}</td>
+                </tr>
+            `).join('');
+        }
+
+        function searchTable() {
+            let input = document.getElementById("searchTable").value.toLowerCase();
+            document.querySelectorAll("#reportData tr").forEach(row => {
+                row.style.display = row.cells[2].textContent.toLowerCase().includes(input) ? "" : "none";
+            });
+        }
+
+        window.onload = loadTable;
+    </script>
+</body>
+</html>

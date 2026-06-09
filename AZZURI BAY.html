@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azzuri Bay - Table Booking</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        h1 {
+            margin-top: 20px;
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Glassmorphism Input Section */
+        .input-section {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+            max-width: 600px;
+            margin: 20px auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0px 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .date-picker, .time-picker {
+            padding: 12px;
+            font-size: 18px;
+            border-radius: 10px;
+            border: none;
+            text-align: center;
+            margin: 10px;
+            width: 200px;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Grid Container */
+        .container {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(150px, 1fr));
+            gap: 20px;
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            perspective: 1000px; /* For 3D effect */
+        }
+
+        /* 3D Table Boxes */
+        .table-box {
+            background: linear-gradient(145deg, #00b09b, #96c93d);
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 5px 5px 15px rgba(0, 0, 0, 0.3), 
+                        inset 3px 3px 10px rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease-in-out;
+            cursor: pointer;
+            font-size: 20px;
+            font-weight: bold;
+            color: white;
+            transform-style: preserve-3d;
+            transform: rotateX(10deg) rotateY(10deg) translateZ(0);
+        }
+
+        .table-box:hover {
+            transform: rotateX(5deg) rotateY(5deg) translateZ(20px);
+            box-shadow: 0px 10px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .table-box.booked {
+            background: linear-gradient(145deg, #e63946, #ff1e56);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .table-box.selected {
+            background: linear-gradient(145deg, #ff9f1c, #ff3c00) !important;
+            transform: rotateX(5deg) rotateY(5deg) translateZ(20px);
+        }
+
+        /* Buttons */
+        .btn {
+            font-size: 16px;
+            font-weight: bold;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin: 10px 5px;
+            transition: all 0.3s ease;
+            box-shadow: 0px 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.confirm {
+            background: linear-gradient(145deg, #0ddca1, #08a57a);
+            color: black;
+            font-size: 18px;
+            padding: 15px;
+            width: 250px;
+        }
+
+        .btn.confirm:disabled {
+            background: #ccc;
+            color: gray;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn.cancel {
+            background: linear-gradient(145deg, #ff4c4c, #c70000);
+            color: white;
+        }
+
+        .btn.release {
+            background: linear-gradient(145deg, #ffcc00, #e6b800);
+            color: black;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>🍽️ Azzuri Bay - Table Booking 🍽️</h1>
+    <div class="input-section">
+        <label for="booking-date"><b>Select Date:</b></label>
+        <input type="date" id="booking-date" class="date-picker" min="2025-02-01" max="2025-02-28" onchange="updateTables()">
+        <br>s
+        <label for="booking-time"><b>Select Time:</b></label>
+        <select id="booking-time" class="time-picker" onchange="updateTables()">
+            <option value="">Select Time</option>
+            <option value="18:00">6:00 PM</option>
+            <option value="20:00">8:00 PM</option>
+            <option value="22:00">10:00 PM</option>
+        </br>
+        </select>
+    </div>
+
+    <div class="container" id="tables-container">
+        <!-- Tables will be dynamically generated here -->
+    </div>
+
+    <button id="confirm-btn" class="btn confirm" disabled onclick="confirmTableSelection()">Confirm & View Menu</button>
+    <button id="cancel-btn" class="btn cancel" disabled onclick="cancelBooking()">Cancel Booking</button>
+    <button id="release-btn" class="btn release" onclick="releaseTables()">Release Tables</button>
+
+    <script>
+        let bookings = JSON.parse(localStorage.getItem("bookings")) || {}; 
+        let selectedTables = [];
+
+        function updateTables() {
+            let date = document.getElementById("booking-date").value;
+            let time = document.getElementById("booking-time").value;
+            let container = document.getElementById("tables-container");
+            let confirmBtn = document.getElementById("confirm-btn");
+            let cancelBtn = document.getElementById("cancel-btn");
+
+            if (!date || !time) {
+                container.innerHTML = "<p>Please select a date and time to view available tables.</p>";
+                confirmBtn.disabled = true;
+                cancelBtn.disabled = true;
+                return;
+            }
+
+            if (!bookings[date]) bookings[date] = {};
+            if (!bookings[date][time]) bookings[date][time] = Array(6).fill(false); 
+
+            container.innerHTML = ""; 
+
+            bookings[date][time].forEach((isBooked, index) => {
+                let tableBox = document.createElement("div");
+                let isSelected = selectedTables.includes(index + 1);
+                tableBox.className = `table-box ${isBooked ? "booked" : ""} ${isSelected ? "selected" : ""}`;
+                if (!isBooked) {
+                    tableBox.onclick = () => selectTable(index + 1);
+                }
+                tableBox.innerHTML = `Table ${index + 1}`;
+                container.appendChild(tableBox);
+            });
+
+            confirmBtn.disabled = selectedTables.length === 0;
+            cancelBtn.disabled = selectedTables.length === 0;
+        }
+
+        function selectTable(tableNumber) {
+            let date = document.getElementById("booking-date").value;
+            let time = document.getElementById("booking-time").value;
+            if (!date || !time) {
+                alert("Please select a date and time before selecting a table.");
+                return;
+            }
+
+            if (bookings[date][time][tableNumber - 1]) return;
+
+            if (selectedTables.includes(tableNumber)) {
+                selectedTables = selectedTables.filter(t => t !== tableNumber);
+            } else {
+                if (selectedTables.length >= 3) {
+                    alert("You can book a maximum of 3 tables at once.");
+                    return;
+                }
+                selectedTables.push(tableNumber);
+            }
+
+            updateTables();
+        }
+
+        function confirmTableSelection() {
+            let selectedDate = document.getElementById("booking-date").value;
+            let selectedTime = document.getElementById("booking-time").value;
+
+            selectedTables.forEach(table => {
+                bookings[selectedDate][selectedTime][table - 1] = true;
+            });
+
+            localStorage.setItem("bookings", JSON.stringify(bookings));
+            localStorage.setItem("selectedTables", JSON.stringify(selectedTables));
+            localStorage.setItem("date", selectedDate);
+            localStorage.setItem("time", selectedTime);
+
+            window.location.href = "menu.html";
+        }
+
+        function cancelBooking() {
+            selectedTables = []; // Clear selected tables
+            document.getElementById("confirm-btn").disabled = true;
+            document.getElementById("cancel-btn").disabled = true;
+            updateTables();
+            alert("Booking has been canceled.");
+        }
+
+        function releaseTables() {
+            localStorage.removeItem("bookings");
+            bookings = {}; // Reset bookings
+            alert("All tables have been released for rebooking.");
+            updateTables();
+        }
+
+        window.onload = () => {
+            let today = new Date().toISOString().split("T")[0];
+            document.getElementById("booking-date").setAttribute("min", today);
+        };
+    </script>
+
+</body>
+</html>
